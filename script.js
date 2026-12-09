@@ -1,9 +1,18 @@
 ﻿const panels = [...document.querySelectorAll("#loanForm .form-panel")];
 const steps = [...document.querySelectorAll(".step")];
 const message = document.getElementById("message");
+const apiBaseUrl = String(window.LMS_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
 let currentStep = 0;
 let scheduleRows = [];
 let saving = false;
+
+function apiFetch(path, options) {
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  if (!apiBaseUrl && !isLocal) {
+    return Promise.reject(new Error("Set API_BASE_URL in config.js to your Render backend URL."));
+  }
+  return fetch(`${apiBaseUrl}${path}`, options);
+}
 
 function showMessage(text, type = "error") {
   message.textContent = text;
@@ -225,7 +234,7 @@ document.getElementById("saveLoan").addEventListener("click", async () => {
   button.disabled = true;
   button.textContent = "Saving…";
   try {
-    const response = await fetch("/api/loans", {
+    const response = await apiFetch("/api/loans", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
     });
     const responseText = await response.text();
@@ -248,7 +257,7 @@ document.getElementById("saveLoan").addEventListener("click", async () => {
 
 async function fetchLoanAccount(accountNumber) {
   if (!/^\d{12}$/.test(accountNumber)) throw new Error("Enter a 12-digit loan account number.");
-  const response = await fetch(`/api/loan-accounts/${accountNumber}`);
+  const response = await apiFetch(`/api/loan-accounts/${accountNumber}`);
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "Could not find loan account.");
   return result;
@@ -317,7 +326,7 @@ document.getElementById("submitRepayment").addEventListener("click", async () =>
   if (!/^\d{12}$/.test(accountNumber)) { message.textContent = "Enter a 12-digit loan account number."; message.className = "message show error"; return; }
   if (!Number.isFinite(amount) || amount <= 0) { message.textContent = "Enter a payment amount greater than zero."; message.className = "message show error"; return; }
   try {
-    const response = await fetch("/api/repayments", {
+    const response = await apiFetch("/api/repayments", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type, loanAccountNumber: accountNumber, amount })
     });
@@ -336,7 +345,7 @@ document.getElementById("submitRepayment").addEventListener("click", async () =>
   }
 });
 
-fetch("/api/casa-account").then(response => response.json()).then(account => {
+apiFetch("/api/casa-account").then(response => response.json()).then(account => {
   document.getElementById("casaAccountNumber").value = account.account_number;
   casaBalanceValue = Number(account.balance);
   document.getElementById("casaBalance").value = money(casaBalanceValue);
