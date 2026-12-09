@@ -1,0 +1,263 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMS | Account Opening</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div><strong>CORE LMS</strong><small>Loan Management System</small></div>
+      </div>
+      <div class="menu-label">MAIN MENU</div>
+      <button class="menu-item active" id="menuOpening" type="button">
+        <span class="menu-icon">A</span> Account Opening
+      </button>
+      <button class="menu-item" id="menuLoans" type="button">
+        <span class="menu-icon">L</span> Loan Accounts
+      </button>
+      <button class="menu-item" id="menuRepayments" type="button">
+        <span class="menu-icon">R</span> Repayments
+      </button>
+      <div class="sidebar-footer">
+        <div class="avatar">VA</div>
+        <div><strong>Administrator</strong><small>Operations user</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb">LMS <span>|</span> Account Opening</div>
+          <h1>Open Loan Account</h1>
+        </div>
+        <div class="top-actions">
+          <span class="environment">UAT ENVIRONMENT</span>
+          <div class="user-avatar">VA</div>
+        </div>
+      </header>
+
+      <section class="page-content">
+        <div id="openingPage">
+        <div class="intro-row">
+          <div>
+            <h2>Loan account creation</h2>
+            <p>Enter the required information to create a new loan account.</p>
+          </div>
+          <span class="draft-pill"><i></i> New application</span>
+        </div>
+
+        <nav class="stepper" aria-label="Loan creation steps">
+          <button class="step active" data-step="0" type="button">
+            <span class="step-number">1</span><span><strong>Account Opening</strong><small>Customer and product</small></span>
+          </button>
+          <div class="step-line"></div>
+          <button class="step" data-step="1" type="button">
+            <span class="step-number">2</span><span><strong>Loan Details</strong><small>Amount and account</small></span>
+          </button>
+          <div class="step-line"></div>
+          <button class="step" data-step="2" type="button">
+            <span class="step-number">3</span><span><strong>Interest Details</strong><small>Rate and repayment</small></span>
+          </button>
+          <div class="step-line"></div>
+          <button class="step" data-step="3" type="button">
+            <span class="step-number">4</span><span><strong>Repayment Schedule</strong><small>Review and save</small></span>
+          </button>
+        </nav>
+
+        <form id="loanForm" novalidate>
+          <section class="form-panel active" data-panel="0">
+            <div class="panel-heading">
+              <div class="section-icon">01</div>
+              <div><h3>Account Opening</h3><p>Identify the customer and select the loan product.</p></div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="cif">CIF Number <span class="required">*</span></label>
+                <div class="input-check-row">
+                  <input id="cif" type="text" inputmode="numeric" maxlength="8" placeholder="Enter 8-digit CIF number" />
+                  <label class="check-control"><input id="cifEnabled" type="checkbox" checked /> Enable entry</label>
+                </div>
+                <small class="hint">CIF must contain exactly 8 digits.</small>
+              </div>
+              <div class="field">
+                <label for="product">Loan Product <span class="required">*</span></label>
+                <select id="product">
+                  <option value="">Select loan product</option>
+                  <option value="Personal Loan" selected>Personal Loan</option>
+                  <option value="Home Loan">Home Loan</option>
+                  <option value="Education Loan">Education Loan</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="productCode">Product Code</label>
+                <input id="productCode" type="text" value="001" readonly />
+                <small class="hint">Automatically populated for Personal Loan.</small>
+              </div>
+            </div>
+            <div class="panel-footer">
+              <span class="required-note"><b>*</b> Mandatory fields</span>
+              <button class="btn primary" type="button" id="submitAccount">Submit & Continue <span>|</span></button>
+            </div>
+          </section>
+
+          <section class="form-panel" data-panel="1">
+            <div class="panel-heading">
+              <div class="section-icon">02</div>
+              <div><h3>Loan Details</h3><p>Enter the loan amount and repayment account information.</p></div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="loanAmount">Loan Amount <span class="required">*</span></label>
+                <div class="input-check-row">
+                  <input id="loanAmount" type="text" inputmode="numeric" maxlength="20" placeholder="Enter loan amount" />
+                  <label class="check-control"><input id="amountEnabled" type="checkbox" checked /> Enable entry</label>
+                </div>
+                <small class="hint">Digits only; maximum 20 digits.</small>
+              </div>
+              <div class="field">
+                <label for="maturityDate">Loan Maturity Date</label>
+                <input id="maturityDate" type="date" readonly />
+                <small class="hint">Calculated from the loan date and installment count.</small>
+              </div>
+              <div class="field">
+                <label for="repaymentAccount">Loan Repayment Account Number <span class="required">*</span></label>
+                <div class="input-check-row">
+                  <input id="repaymentAccount" type="text" inputmode="numeric" placeholder="Enter repayment account number" />
+                  <label class="check-control"><input id="repaymentEnabled" type="checkbox" checked /> Enable entry</label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="repaymentMethod">Repayment Method <span class="required">*</span></label>
+                <select id="repaymentMethod"><option value="">Select method</option><option value="ECS">ECS</option><option value="NACH">NACH</option></select>
+              </div>
+              <div class="field full">
+                <label for="collateral">Collateral Link / Attachment</label>
+                <div class="upload-box">
+                  <input id="collateral" type="file" />
+                  <span class="upload-symbol">^</span>
+                  <span>|</span>
+                  <small id="fileName">PDF, JPG or PNG (prototype attachment field)</small>
+                </div>
+              </div>
+            </div>
+            <div class="panel-footer">
+              <button class="btn secondary" type="button" data-back>&lt;- Back</button>
+              <button class="btn primary" type="button" id="toInterest">Next: Interest Details <span>|</span></button>
+            </div>
+          </section>
+
+          <section class="form-panel" data-panel="2">
+            <div class="panel-heading">
+              <div class="section-icon">03</div>
+              <div><h3>Interest Details</h3><p>Configure the interest rate and repayment frequency.</p></div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="interestRate">Interest Rate (%) <span class="required">*</span></label>
+                <div class="input-check-row">
+                  <input id="interestRate" type="number" min="10" max="12" step="0.01" value="10" />
+                  <label class="check-control"><input id="rateEnabled" type="checkbox" checked /> Enable entry</label>
+                </div>
+                <small class="hint">Enter a rate between 10% and 12%.</small>
+              </div>
+              <div class="field">
+                <label>Interest Type <span class="required">*</span></label>
+                <div class="radio-card-group">
+                  <label class="radio-card"><input type="radio" name="interestType" value="fixed" checked /><span>|</span></label>
+                  <label class="radio-card"><input type="radio" name="interestType" value="floating" /><span>|</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="frequency">Repayment Frequency <span class="required">*</span></label>
+                <select id="frequency">
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="halfyearly">Half-yearly</option>
+                  <option value="annually">Annually</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="installments">Number of Installments <span class="required">*</span></label>
+                <div class="input-check-row"><input id="installments" type="number" min="1" max="600" value="12" /><label class="check-control"><input id="installmentsEnabled" type="checkbox" checked /> Enable entry</label></div>
+                <small class="hint">Enter the number of repayments to generate.</small>
+              </div>
+              <div class="field">
+                <label for="processingFee">Processing Fee</label>
+                <div class="fee-row">
+                  <label class="check-control"><input id="feeEnabled" type="checkbox" checked disabled /> 2% processing fee</label>
+                  <input id="processingFee" type="number" min="0" step="0.01" placeholder="Fee amount" disabled />
+                </div>
+              </div>
+              <div class="field">
+                <small id="netDisbursement" class="hint">Enter the loan amount to calculate the fee.</small>
+                <label for="firstDueDate">First Installment Date <span class="required">*</span></label>
+                <input id="firstDueDate" type="date" />
+              </div>
+            </div>
+            <div class="panel-footer">
+              <button class="btn secondary" type="button" data-back>&lt;- Back</button>
+              <button class="btn primary" type="button" id="generateSchedule">Generate Repayment Schedule <span>|</span></button>
+            </div>
+          </section>
+
+          <section class="form-panel" data-panel="3">
+            <div class="panel-heading">
+              <div class="section-icon">04</div>
+              <div><h3>Repayment Schedule</h3><p>Review the principal, interest and EMI for each installment.</p></div>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-card"><span>|</span><strong id="summaryLoan">-</strong></div>
+              <div class="summary-card"><span>|</span><strong id="summaryRate">-</strong></div>
+              <div class="summary-card"><span>|</span><strong id="summaryCount">-</strong></div>
+              <div class="summary-card highlight"><span>|</span><strong id="summaryEmi">-</strong></div>
+            </div>
+            <div class="table-toolbar">
+              <div><h4>Installment breakdown</h4><p>Reducing-balance calculation preview</p></div>
+              <button class="btn outline" type="button" id="downloadCsv">v Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Installment</th><th>Due Date</th><th>Principal</th><th>Interest</th><th>EMI</th><th>Outstanding Balance</th></tr></thead>
+                <tbody id="scheduleBody"><tr><td colspan="6" class="empty-state">Generate a schedule to view installments.</td></tr></tbody>
+              </table>
+            </div>
+            <div class="schedule-total" id="scheduleTotals"></div>
+            <div class="panel-footer">
+              <button class="btn secondary" type="button" data-back>&lt;- Back</button>
+              <button class="btn primary" type="button" id="saveLoan">Save Loan Application</button>
+            </div>
+          </section>
+        </form>
+        </div>
+        <section id="loanAccountsPage" hidden>
+          <div class="panel-heading"><div class="section-icon">LA</div><div><h3>Loan Accounts</h3><p>Look up an existing loan account.</p></div></div>
+          <div class="form-grid"><div class="field"><label for="lookupLoanAccount">Loan Account Number</label><input id="lookupLoanAccount" inputmode="numeric" maxlength="12" placeholder="Enter 12-digit account number" /></div><div class="field"><button class="btn primary" id="lookupLoanButton" type="button">Find Account</button></div></div>
+          <div id="loanLookupMessage" class="message" role="status"></div><div id="loanAccountResult"></div>
+        </section>
+        <section id="repaymentsPage" hidden>
+          <div class="panel-heading"><div class="section-icon">RP</div><div><h3>Repayments</h3><p>Apply a payment to a loan account.</p></div></div>
+          <div class="form-grid"><div class="field"><label for="repaymentLoanNumber">Loan Account Number</label><input id="repaymentLoanNumber" inputmode="numeric" maxlength="12" placeholder="Enter 12-digit account number" /></div><div class="field"><label for="repaymentType">Repayment Type</label><select id="repaymentType"><option value="">Select type</option><option value="installment">Installment</option><option value="part_payment">Part payment</option><option value="foreclosure">Foreclosure</option></select></div><div class="field"><label for="repaymentAmount">Payment Amount</label><input id="repaymentAmount" type="number" min="0.01" step="0.01" /></div><div class="field"><label for="repaymentPayTo">Payment destination</label><input id="repaymentPayTo" readonly /></div><div class="field"><label for="casaAccountNumber">CASA Account Number</label><input id="casaAccountNumber" readonly /></div><div class="field"><label for="casaBalance">CASA Balance</label><input id="casaBalance" readonly /></div></div>
+          <div id="repaymentAccountResult"></div><div id="repaymentMessage" class="message" role="status" aria-live="polite"></div><div class="panel-footer"><button class="btn primary" id="submitRepayment" type="button">Submit Repayment</button></div>
+        </section>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+        <footer>CORE LMS <span>|</span> Loan Account Opening <span>|</span> UI prototype only</footer>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
