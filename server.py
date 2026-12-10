@@ -31,10 +31,29 @@ class ScheduleRow(TypedDict):
 
 
 def connect_db() -> psycopg.Connection:
-    database_url = os.environ.get("DATABASE_URL")
+    database_url = os.environ.get("DATABASE_URL", "").strip()
+    neon_url_variable = "NEON_POSTGRESQL_CONNECTION_URL"
+    if database_url in {neon_url_variable, f"${neon_url_variable}", f"${{{neon_url_variable}}}"}:
+        database_url = os.environ.get(neon_url_variable, "").strip()
     if not database_url:
-        raise RuntimeError("DATABASE_URL is required to connect to PostgreSQL.")
+        database_url = os.environ.get(neon_url_variable, "").strip()
+    if not database_url:
+        raise RuntimeError("Set DATABASE_URL (or NEON_POSTGRESQL_CONNECTION_URL) to the full Neon connection string.")
+    parsed_url = urlparse(database_url)
+    if parsed_url.scheme not in {"postgres", "postgresql"} or not parsed_url.netloc:
+        raise RuntimeError(
+            "DATABASE_URL must contain the full Neon PostgreSQL connection string "
+            "(starting with postgresql://), not an environment-variable name."
+        )
     return psycopg.connect(database_url, sslmode="require", connect_timeout=10, row_factory=dict_row)
+
+
+def safe_database_error(error: psycopg.Error) -> str:
+    """Summarize a connection error without exposing a connection string."""
+    detail = str(error).splitlines()[0] if str(error) else type(error).__name__
+    detail = re.sub(r"(?i)postgres(?:ql)?://[^\s'\"<>]+", "postgresql://[redacted]", detail)
+    detail = re.sub(r"(?i)\b(password|passfile)=\S+", r"\1=[redacted]", detail)
+    return f"{type(error).__name__}: {detail[:300]}"
 
 
 def initialize_db() -> None:
@@ -441,7 +460,8 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     try:
         initialize_db()
-    except psycopg.Error:
+    except psycopg.Error as db_error:
+        print(f"PostgreSQL startup diagnostic: {safe_database_error(db_error)}")
         raise SystemExit("Unable to connect to PostgreSQL. Check DATABASE_URL and Neon network settings.") from None
     except RuntimeError as exc:
         raise SystemExit(str(exc)) from None
